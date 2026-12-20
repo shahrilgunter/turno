@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { addFeed, syncFeed } from "@/lib/calendar";
 import { addChecklistPhoto } from "@/lib/data";
-import { acceptInvite, addProperty, assignCleaner, finishMyJob, inviteCleaner, recordManualPayment, setJobStatus, startMyJob, type JobStatus } from "@/lib/data";
+import { acceptInvite, addProperty, assignCleaner, finishMyJob, inviteCleaner, recordManualPayment, startMyJob } from "@/lib/data";
 
 export type ActionState = { error?: string };
 
@@ -30,12 +30,6 @@ export async function assignCleanerAction(_prev: ActionState, formData: FormData
   revalidatePath(`/jobs/${jobId}`);
   revalidatePath("/jobs");
   return {};
-}
-
-export async function setJobStatusAction(jobId: string, status: JobStatus) {
-  await setJobStatus(jobId, status);
-  revalidatePath(`/jobs/${jobId}`);
-  revalidatePath("/jobs");
 }
 
 export async function recordPaymentAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

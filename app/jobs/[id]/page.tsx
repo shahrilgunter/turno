@@ -2,9 +2,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getJob, listCleaners, listPaymentsForJob, listProperties } from "@/lib/data";
-import { Button, StatusBadge } from "@/components/ui";
+import { StatusBadge } from "@/components/ui";
 import { AssignForm } from "./assign-form";
-import { setJobStatusAction } from "@/app/actions";
 import { PaymentForm } from "./payment-form";
 
 async function JobDetailPageContent({ params }: { params: Promise<{ id: string }> }) {
@@ -46,19 +45,6 @@ async function JobDetailPageContent({ params }: { params: Promise<{ id: string }
 
       {job.status === "unassigned" || job.status === "assigned" ? (
         <AssignForm jobId={job.id} cleaners={cleaners} currentCleanerId={job.cleanerId} />
-      ) : null}
-
-      {job.status === "assigned" ? (
-        <form
-          action={async () => {
-            "use server";
-            await setJobStatusAction(job.id, "completed");
-          }}
-        >
-          <Button type="submit" variant="secondary">
-            Mark completed
-          </Button>
-        </form>
       ) : null}
 
       {job.status === "completed" ? (

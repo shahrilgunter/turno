@@ -110,12 +110,6 @@ export async function assignCleaner(jobId: string, cleanerId: string): Promise<v
   }
 }
 
-export async function setJobStatus(jobId: string, status: JobStatus): Promise<void> {
-  const supabase = await supabaseServer();
-  const { error } = await supabase.from("cleaning_jobs").update({ status }).eq("id", jobId);
-  if (error) throw new Error(error.message);
-}
-
 // Manual payments (no provider yet). Host records what they paid the cleaner outside the app.
 export type Payment = { id: string; amountMinor: number; currency: string; createdAt: string };
 
