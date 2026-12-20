@@ -19,7 +19,6 @@ export function ChecklistPhotoForm({ jobId, itemKey, label, disabled }: { jobId:
         type="file"
         accept="image/*,.heic,.heif"
         capture="environment"
-        required
         disabled={disabled || pending}
         className="text-sm"
       />
