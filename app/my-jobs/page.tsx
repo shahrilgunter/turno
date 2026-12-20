@@ -75,7 +75,7 @@ async function MyJobsContent() {
                                 ) : null,
                               )}
                             </div>
-                            <ChecklistPhotoForm jobId={job.id} itemKey={itemKey} label="Add photo" disabled={false} />
+                            <ChecklistPhotoForm jobId={job.id} itemKey={itemKey} label="Photo" disabled={false} />
                           </div>
                         );
                       })}
