@@ -1,0 +1,27 @@
+feature,area,priority,original,clone,notes
+Calendar sync via iCal feed,integrations,must,yes,partial,"Host adds https iCal link per property; Sync now imports bookings. No auto-poll (cron), no cancellation handling, times read as UTC"
+Auto-create cleaning from checkout,scheduling,must,yes,partial,"Each booking creates one unassigned job (assumed 11:00 UTC start, 3h). No property timezone yet, no cancellation"
+Auto-assign cleaner to job,scheduling,must,yes,partial,Manual assign only; no automatic assignment. Overlap check mirrors schema.sql.
+Recurring cleanings,scheduling,should,yes,no,Recurring appointments claim on page
+Reassign on no-show,scheduling,must,yes,no,Replacement via marketplace per FAQ
+Host invites existing cleaners,team,must,yes,partial,Host invites by email; cleaner accepts from Invitations page. No invite email sent yet (Resend not built)
+Cleaner marketplace search,marketplace,should,yes,no,Starts empty; needs seeded or invited cleaners
+Cleaner profile with ratings and history,marketplace,should,yes,no,Ratings data is theirs; build the structure only
+Cleaner accept / decline job,cleaner app,must,yes,no,Cleaner role
+Check-in and check-out per job,cleaner app,should,partial,partial,"Cleaner starts (check-in time) and finishes (check-out time) assigned job. No photos, no checklist yet"
+Photo checklist (templates + custom),checklist,must,yes,no,Thousands of templates on their side; ship a few
+Checklist photo upload,checklist,must,yes,no,Storage and compression
+In-app chat with photos,communication,should,yes,no,Realtime is the hard part; start with polling
+Problem reporting with photos,communication,should,yes,no,Host notified; share with handyman is could-have
+Inventory tracking with low-stock alerts,inventory,could,yes,no,Threshold notifications
+Auto-pay cleaner on completion,payments,must,yes,no,Via PSP (Stripe Connect); no custom ledger
+Manual payment to cleaner,payments,must,yes,partial,"Host records payment on completed job; no provider, no payout, no transaction history yet"
+Multi-currency payments,payments,could,yes,no,Claim 26 currencies; launch in one
+Real-time job status updates,notifications,should,yes,no,Push or polling
+Multi-property view,dashboard,must,yes,partial,Properties list only; no per-property switcher.
+Host account and property setup,onboarding,must,yes,partial,"Email/password sign up and sign in built; no email verification check, password reset, or onboarding flow"
+SaaS plans and billing,billing,must,inferred,no,Pricing page not read yet
+24/7 support contact,support,could,yes,skip,Their staff; not cloned
+Turno cleaner network and reviews,data,skip,yes,skip,Their data
+Trustpilot / 4.9 rating / Airbnb Partner badge,brand,skip,yes,skip,Their brand and certifications
+Mobile apps (iOS / Android),platform,skip,yes,skip,Out of scope for web-first slice
