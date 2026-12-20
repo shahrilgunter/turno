@@ -296,9 +296,10 @@ export async function listChecklist(jobId: string): Promise<ChecklistItem[]> {
 export async function addChecklistPhoto(jobId: string, itemKey: string, file: File): Promise<void> {
   if (!CHECKLIST_ITEM_KEYS.includes(itemKey as (typeof CHECKLIST_ITEM_KEYS)[number])) throw new Error("Unknown checklist item");
   if (file.size === 0 || file.size > 5 * 1024 * 1024) throw new Error("Photo must be 5 MB or smaller");
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Photo must be jpeg, png or webp");
+  const types = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+  if (!types.includes(file.type)) throw new Error("Photo must be jpeg, png, webp, heic or heif");
   const supabase = await supabaseServer();
-  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const ext = { "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" }[file.type] ?? "jpg";
   const path = `${jobId}/${itemKey.replace(":", "-")}/${crypto.randomUUID()}.${ext}`;
   const { error: uploadError } = await supabase.storage.from("job-photos").upload(path, file, { contentType: file.type });
   if (uploadError) throw new Error(uploadError.message);

@@ -17,7 +17,7 @@ export function ChecklistPhotoForm({ jobId, itemKey, label, disabled }: { jobId:
         id={`photo-${jobId}-${itemKey}`}
         name="photo"
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/*,.heic,.heif"
         capture="environment"
         required
         disabled={disabled || pending}
