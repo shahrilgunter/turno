@@ -262,10 +262,73 @@ async function transitionMyJob(jobId: string, from: JobStatus, patch: Record<str
   if (!data || data.length === 0) throw new Error("Job is not in the expected state. Reload and try again.");
 }
 
+// Room checklist: each room has a before and an after photo. Keys are "<room>:before" and "<room>:after".
+export const CHECKLIST_ROOMS = [
+  { key: "kitchen", label: "Kitchen" },
+  { key: "bathroom", label: "Bathroom" },
+  { key: "bedroom", label: "Bedroom" },
+  { key: "living", label: "Living area" },
+] as const;
+export const CHECKLIST_ITEM_KEYS = CHECKLIST_ROOMS.flatMap((r) => [`${r.key}:before`, `${r.key}:after`]);
+
+export type ChecklistItem = { key: string; photoPaths: string[] };
+
 export async function startMyJob(jobId: string): Promise<void> {
   await transitionMyJob(jobId, "assigned", { status: "in_progress", checked_in_at: new Date().toISOString() });
+  const supabase = await supabaseServer();
+  const { error } = await supabase
+    .from("checklist_runs")
+    .insert(CHECKLIST_ITEM_KEYS.map((item_key) => ({ job_id: jobId, item_key, photo_paths: [] })));
+  if (error) throw new Error(error.message);
+}
+
+export async function listChecklist(jobId: string): Promise<ChecklistItem[]> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase
+    .from("checklist_runs")
+    .select("item_key, photo_paths")
+    .eq("job_id", jobId);
+  if (error) throw new Error(error.message);
+  const byKey = new Map((data ?? []).map((r) => [r.item_key as string, (r.photo_paths as string[]) ?? []]));
+  return CHECKLIST_ITEM_KEYS.map((key) => ({ key, photoPaths: byKey.get(key) ?? [] }));
+}
+
+export async function addChecklistPhoto(jobId: string, itemKey: string, file: File): Promise<void> {
+  if (!CHECKLIST_ITEM_KEYS.includes(itemKey as (typeof CHECKLIST_ITEM_KEYS)[number])) throw new Error("Unknown checklist item");
+  if (file.size === 0 || file.size > 5 * 1024 * 1024) throw new Error("Photo must be 5 MB or smaller");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Photo must be jpeg, png or webp");
+  const supabase = await supabaseServer();
+  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const path = `${jobId}/${itemKey.replace(":", "-")}/${crypto.randomUUID()}.${ext}`;
+  const { error: uploadError } = await supabase.storage.from("job-photos").upload(path, file, { contentType: file.type });
+  if (uploadError) throw new Error(uploadError.message);
+
+  const { data: row, error: readError } = await supabase
+    .from("checklist_runs")
+    .select("photo_paths")
+    .eq("job_id", jobId)
+    .eq("item_key", itemKey)
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!row) throw new Error("Checklist not started for this job");
+  const { error } = await supabase
+    .from("checklist_runs")
+    .update({ photo_paths: [...((row.photo_paths as string[]) ?? []), path], done_at: new Date().toISOString() })
+    .eq("job_id", jobId)
+    .eq("item_key", itemKey);
+  if (error) throw new Error(error.message);
+}
+
+export async function photoUrl(path: string): Promise<string | null> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.storage.from("job-photos").createSignedUrl(path, 600);
+  if (error) return null;
+  return data.signedUrl;
 }
 
 export async function finishMyJob(jobId: string): Promise<void> {
+  const items = await listChecklist(jobId);
+  const missing = items.filter((i) => i.photoPaths.length === 0).map((i) => i.key);
+  if (missing.length > 0) throw new Error(`Add a photo for every item first. Missing: ${missing.length}`);
   await transitionMyJob(jobId, "in_progress", { status: "completed", checked_out_at: new Date().toISOString() });
 }

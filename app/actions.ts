@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { addFeed, syncFeed } from "@/lib/calendar";
+import { addChecklistPhoto } from "@/lib/data";
 import { acceptInvite, addProperty, assignCleaner, finishMyJob, inviteCleaner, recordManualPayment, setJobStatus, startMyJob, type JobStatus } from "@/lib/data";
 
 export type ActionState = { error?: string };
@@ -75,9 +76,16 @@ export async function startMyJobAction(jobId: string) {
   revalidatePath("/my-jobs");
 }
 
-export async function finishMyJobAction(jobId: string) {
-  await finishMyJob(jobId);
+// Bound with jobId by the Finish button.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function finishMyJobAction(jobId: string, _prev: ActionState, _formData: FormData): Promise<ActionState> {
+  try {
+    await finishMyJob(jobId);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Could not finish job." };
+  }
   revalidatePath("/my-jobs");
+  return {};
 }
 
 export async function addFeedAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -103,5 +111,18 @@ export async function syncFeedAction(feedId: string, _prev: ActionState, _formDa
   }
   revalidatePath("/properties");
   revalidatePath("/jobs");
+  return {};
+}
+
+// Bound with jobId and itemKey by the checklist form.
+export async function addPhotoAction(jobId: string, itemKey: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const file = formData.get("photo");
+  if (!(file instanceof File)) return { error: "Choose a photo." };
+  try {
+    await addChecklistPhoto(jobId, itemKey, file);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Upload failed." };
+  }
+  revalidatePath("/my-jobs");
   return {};
 }

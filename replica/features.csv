@@ -8,9 +8,9 @@ Host invites existing cleaners,team,must,yes,partial,Host invites by email; clea
 Cleaner marketplace search,marketplace,should,yes,no,Starts empty; needs seeded or invited cleaners
 Cleaner profile with ratings and history,marketplace,should,yes,no,Ratings data is theirs; build the structure only
 Cleaner accept / decline job,cleaner app,must,yes,no,Cleaner role
-Check-in and check-out per job,cleaner app,should,partial,partial,"Cleaner starts (check-in time) and finishes (check-out time) assigned job. No photos, no checklist yet"
+Check-in and check-out per job,cleaner app,should,partial,partial,Start and Finish with check-in/out times. Finish blocked until every room has a photo
 Photo checklist (templates + custom),checklist,must,yes,no,Thousands of templates on their side; ship a few
-Checklist photo upload,checklist,must,yes,no,Storage and compression
+Checklist photo upload,checklist,must,yes,partial,"Camera or file photos (jpeg, png, webp, 5 MB) in private bucket job-photos; signed URLs for display. No compression yet"
 In-app chat with photos,communication,should,yes,no,Realtime is the hard part; start with polling
 Problem reporting with photos,communication,should,yes,no,Host notified; share with handyman is could-have
 Inventory tracking with low-stock alerts,inventory,could,yes,no,Threshold notifications
